@@ -1,26 +1,39 @@
 <div class="container-fluid diseño-topbar py-2">
-    <div class="row align-items-center">
+    <div class="row align-items-center g-2">
         
-        <!-- Izquierda: Logo (3 columnas en PC, 4 en móvil) -->
-        <div class="col-4 col-md-3 d-flex align-items-center">
-            <img src="/img/logo.PNG" class="logo" style="max-width: 90px;" alt="Logo GC">
+        <!-- Izquierda: Logo + Nombre del emprendimiento -->
+        <div class="col-8 col-md-4 col-lg-4 col-xl-3 d-flex align-items-center">
+            <a href="{{ route('inicio') }}" class="marca-topbar d-inline-flex align-items-center text-decoration-none gap-2">
+                <div class="logo-wrapper flex-shrink-0">
+                    <img src="/img/logo.PNG" class="logo" alt="Logo GC Diseños">
+                </div>
+                <div class="marca-texto d-flex flex-column justify-content-center">
+                    <span class="marca-nombre">
+                        <span class="marca-gc">GC</span><span class="marca-disenos">Diseños</span><span class="marca-destello" aria-hidden="true">✦</span>
+                    </span>
+                    <span class="marca-lema">Arte &amp; Manualidades</span>
+                </div>
+            </a>
         </div>
 
-        <!-- Centro: Buscador (6 columnas en PC, 12 en móvil al final de la fila) -->
-        <div class="col-12 col-md-6 order-3 order-md-2 mt-3 mt-md-0 d-none d-md-flex justify-content-center" id="wrapper-buscador">
-            <div id="contenedor-buscador" class="position-relative w-100" style="max-width: 500px;">
-                <form action="{{ url('/productos/buscar') }}" method="GET" class="w-100 d-flex align-items-center position-relative">
-                    <i class="fa-solid fa-magnifying-glass position-absolute text-muted" style="left: 15px; z-index: 10;"></i>
-                    <input type="text" id="buscador-topbar" name="query" class="form-control rounded-pill ps-5 py-2 border-0 shadow-sm w-100" placeholder="Buscar..." aria-label="Buscar" autocomplete="off" style="background-color: #f8f9fa;">
+        <!-- Centro: Buscador -->
+        <div class="col-12 col-md-5 col-lg-6 col-xl-6 order-3 order-md-2 mt-2 mt-md-0 d-none d-md-flex justify-content-center" id="wrapper-buscador">
+            <div id="contenedor-buscador" class="position-relative w-100" style="max-width: 520px;">
+                <form action="{{ url('/productos/buscar') }}" method="GET" class="buscador-topbar-form w-100 d-flex align-items-center position-relative">
+                    <i class="fa-solid fa-magnifying-glass buscador-topbar-icono"></i>
+                    <input type="text" id="buscador-topbar" name="query" class="form-control buscador-topbar-input w-100" placeholder="Buscar artesanías, bolsos, regalos..." aria-label="Buscar" autocomplete="off" value="{{ request('query') ?? request('buscar') }}">
+                    <button type="submit" class="buscador-topbar-btn" aria-label="Buscar">
+                        Buscar
+                    </button>
                 </form>
                 
                 <!-- Contenedor de Sugerencias (Absoluto y forzado hacia abajo) -->
-                <div id="sugerencias-container-topbar" class="position-absolute w-100 bg-white border border-light rounded shadow-lg mt-1" style="z-index: 1050; display: none; top: 100%; left: 0; max-height: 300px; overflow-y: auto;"></div>
+                <div id="sugerencias-container-topbar" class="sugerencias-dropdown position-absolute w-100 mt-2" style="z-index: 1050; display: none; top: 100%; left: 0; max-height: 300px; overflow-y: auto;"></div>
             </div>
         </div>
 
-        <!-- Derecha: Iconos (3 columnas en PC, 8 en móvil) -->
-        <div class="col-8 col-md-3 order-2 order-md-3 d-flex justify-content-end align-items-center gap-3 fs-3">
+        <!-- Derecha: Iconos -->
+        <div class="col-4 col-md-3 col-lg-2 col-xl-3 order-2 order-md-3 d-flex justify-content-end align-items-center gap-3 fs-3">
             
             <!-- Botón Lupa exclusivo para móvil (alineado a la derecha con los iconos) -->
             <button class="btn d-md-none fs-4 text-light p-0" id="btn-lupa-movil" type="button">
@@ -28,7 +41,7 @@
             </button>
 
             @auth
-                @if(Auth::user()->rol->nombre === 'admin')
+                @if(Auth::user()->rol && Auth::user()->rol->nombre === 'admin')
                     <!-- Dropdown Admin -->
                     <div class="dropdown">
                         <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" class="text-decoration-none">
@@ -88,10 +101,8 @@
     });
 
     // Petición AJAX para sugerencias
-    // CORRECCIÓN 1: 'buscador-topbar'
     document.getElementById('buscador-topbar').addEventListener('input', function() {
         let query = this.value;
-        // CORRECCIÓN 2: 'sugerencias-container-topbar'
         let container = document.getElementById('sugerencias-container-topbar');
 
         if (query.length < 2) {
@@ -128,22 +139,18 @@
     // Ocultar al hacer clic fuera del buscador
     document.addEventListener('click', function(e) {
         const wrapper = document.getElementById('wrapper-buscador');
-        
-        // CORRECCIÓN 3 y 4: IDs actualizados
-        const buscador = document.getElementById('buscador-topbar'); 
+        const buscador = document.getElementById('buscador-topbar');
         const btnLupa = document.getElementById('btn-lupa-movil');
         const container = document.getElementById('sugerencias-container-topbar');
-        
-        // Verificamos que los elementos existan antes de usar .contains para evitar errores en otras páginas
+
         if (buscador && btnLupa && container) {
             if (!buscador.contains(e.target) && !btnLupa.contains(e.target) && !container.contains(e.target)) {
                 container.style.display = 'none';
                 if (window.innerWidth < 768 && wrapper && !wrapper.contains(e.target)) {
-                     wrapper.classList.add('d-none');
-                     wrapper.classList.remove('d-flex');
+                    wrapper.classList.add('d-none');
+                    wrapper.classList.remove('d-flex');
                 }
             }
         }
     });
 </script>
-</div>

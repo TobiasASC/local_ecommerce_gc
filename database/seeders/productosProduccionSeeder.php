@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\File;
 
 class productosProduccionSeeder extends Seeder
 {
-    private const CLOUDINARY_BASE_URL = 'https://res.cloudinary.com/itqrze8h/image/upload/';
-
     /**
      * Run the database seeds.
      */
@@ -25,7 +23,7 @@ class productosProduccionSeeder extends Seeder
         $payload = json_decode(File::get($path), true, 512, JSON_THROW_ON_ERROR);
 
         foreach ($payload['productos'] ?? [] as $producto) {
-            Producto::updateOrCreate(
+            Producto::withTrashed()->updateOrCreate(
                 ['id' => $producto['id']],
                 [
                     'id' => $producto['id'],
@@ -36,28 +34,12 @@ class productosProduccionSeeder extends Seeder
                     'stock_minimo' => (int) ($producto['stock_minimo'] ?? 0),
                     'activo' => (bool) ($producto['activo'] ?? 1),
                     'categoria_id' => $producto['categoria_id'],
-                    'imagen_url' => $this->normalizeImageUrl($producto['imagen_url'] ?? null),
+                    'imagen_url' => $producto['imagen_url'] ?? null,
                     'created_at' => $producto['created_at'] ?? null,
                     'updated_at' => $producto['updated_at'] ?? null,
                     'deleted_at' => $producto['deleted_at'] ?? null,
                 ]
             );
         }
-    }
-
-    private function normalizeImageUrl(?string $value): ?string
-    {
-        if (empty($value)) {
-            return null;
-        }
-
-        // 1. Extrae el nombre del archivo de la ruta local
-        $filename = basename(str_replace('\\', '/', $value));
-
-        // 2. MÁGIA: Cambia .jpeg a .jpg para que coincida con Cloudinary
-        $filename = str_ireplace('.jpeg', '.jpg', $filename);
-
-        // 3. Arma la URL final
-        return self::CLOUDINARY_BASE_URL . $filename;
     }
 }

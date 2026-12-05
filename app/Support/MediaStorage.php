@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use Cloudinary\Cloudinary;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
@@ -14,56 +13,7 @@ class MediaStorage
             return null;
         }
 
-        $cloudinaryUrl = env('CLOUDINARY_URL');
-        $isProduction = in_array(app()->environment(), ['production', 'staging'], true);
-
-        // En producción SIEMPRE requiere Cloudinary
-        if ($isProduction) {
-            if (empty($cloudinaryUrl)) {
-                throw new \RuntimeException('CLOUDINARY_URL no está configurado en producción');
-            }
-            
-            try {
-                $cloudinary = new Cloudinary($cloudinaryUrl);
-                $result = $cloudinary->uploadApi()->upload(
-                    $file->getRealPath(),
-                    [
-                        'folder' => self::normalizeFolder($folder),
-                        'resource_type' => 'image',
-                    ]
-                );
-
-                return $result['secure_url'] ?? null;
-            } catch (\Throwable $e) {
-                logger()->error('Error al subir a Cloudinary en producción', [
-                    'error' => $e->getMessage(),
-                    'folder' => $folder,
-                ]);
-                throw $e;
-            }
-        }
-
-        // En local: usar Cloudinary si está disponible, si no usar filesystem local
-        if (!empty($cloudinaryUrl)) {
-            try {
-                $cloudinary = new Cloudinary($cloudinaryUrl);
-                $result = $cloudinary->uploadApi()->upload(
-                    $file->getRealPath(),
-                    [
-                        'folder' => self::normalizeFolder($folder),
-                        'resource_type' => 'image',
-                    ]
-                );
-
-                return $result['secure_url'] ?? null;
-            } catch (\Throwable $e) {
-                logger()->warning('Fallo al subir a Cloudinary en local, usando fallback local', [
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
-
-        // Fallback local solo en desarrollo
+        $folder = self::normalizeFolder($folder);
         $destination = public_path($folder);
         if (! is_dir($destination)) {
             mkdir($destination, 0755, true);

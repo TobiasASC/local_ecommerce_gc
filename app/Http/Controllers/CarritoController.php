@@ -190,7 +190,7 @@ class CarritoController extends Controller
     $estadoFinal = 'pendiente'; 
     $metodo = MetodoPago::find($request->metodo_pago_id);
 
-    // --- LÓGICA PARA GUARDAR EL COMPROBANTE EN CLOUDINARY ---
+    // --- LÓGICA PARA GUARDAR EL COMPROBANTE LOCALMENTE ---
     $comprobanteUrl = null;
     if ($request->hasFile('comprobante')) {
         $comprobanteUrl = MediaStorage::store($request->file('comprobante'), 'comprobantes');
