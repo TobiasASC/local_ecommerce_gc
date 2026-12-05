@@ -2,7 +2,8 @@
 
 Plataforma de e-commerce autogestionable desarrollada en Laravel para **pruebas y ejecución 100% local**. Incluye catálogo de productos, registro e inicio de sesión, carrito de compras, gestión de pedidos y panel completo de administración sin dependencias de servicios externos.
 
-<img width="1905" height="903" alt="image" src="https://github.com/user-attachments/assets/dc740f4f-bd46-4339-9326-3cc0d1cba072" />
+<img width="1905" height="910" alt="image" src="https://github.com/user-attachments/assets/a61d9996-4bba-4877-a3f2-743f6e2610b6" />
+
 
 ## Características principales
 
